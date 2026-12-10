@@ -16,6 +16,7 @@ class Settings(BaseSettings):
 
     serviceapp_api_base_url: str = ""
     serviceapp_receptionist_token: str = ""
+    serviceapp_provider_lookup_path: str = "/api/receptionist/providers/resolve-phone"
     serviceapp_availability_path: str = "/api/receptionist/availability"
     serviceapp_booking_path: str = "/api/receptionist/bookings"
     serviceapp_call_log_path: str = "/api/receptionist/calls"
