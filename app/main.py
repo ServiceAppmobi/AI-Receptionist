@@ -57,18 +57,31 @@ async def incoming(request: Request):
     _validate_twilio(request, form)
     call_sid = form.get("CallSid", "")
     caller = form.get("From", "")
+    called_number = form.get("To", "")
+    response = VoiceResponse()
+    if not backend.configured or not called_number:
+        response.say("O atendimento automático está temporariamente indisponível. Por favor, tente novamente mais tarde.", language=settings.twilio_voice_language)
+        response.hangup()
+        return Response(content=str(response), media_type="application/xml")
+    try:
+        provider = await backend.resolve_provider(called_number)
+    except Exception:
+        provider = {}
+    if not provider.get("providerId") or provider.get("active") is not True:
+        response.say("Não foi possível localizar o profissional para este número. Por favor, tente novamente mais tarde.", language=settings.twilio_voice_language)
+        response.hangup()
+        return Response(content=str(response), media_type="application/xml")
     state = {
         "call_sid": call_sid,
         "caller": caller,
+        "called_number": called_number,
+        "provider": provider,
         "turns": [],
         "customer": {"phone": caller},
         "proposed_slot": None,
     }
     token = encode_state(state)
-    response = VoiceResponse()
-    _gather(response, token,
-            "Olá! Você ligou para o atendimento do profissional pelo ServiceApp. "
-            "Como posso ajudar? Qual serviço você precisa?")
+    _gather(response, token, f"Olá! Você ligou para o atendimento de {provider.get('displayName') or 'nosso profissional'} pelo ServiceApp. Como posso ajudar? Qual serviço você precisa?")
     return Response(content=str(response), media_type="application/xml")
 
 
@@ -83,7 +96,7 @@ async def gather(request: Request):
     speech = (form.get("SpeechResult") or "").strip() or "O cliente não respondeu."
     state["turns"].append({"role": "user", "content": speech})
 
-    result = await respond(state["turns"], state.get("customer", {}))
+    result = await respond(state["turns"], state.get("customer", {}), state.get("provider", {}))
     customer = result.get("customer") or state.get("customer", {})
     state["customer"] = customer
     assistant_message = str(result.get("assistant_message") or "Pode me informar mais detalhes?")
@@ -98,6 +111,7 @@ async def gather(request: Request):
             try:
                 availability = await backend.check_availability({
                     "callSid": state.get("call_sid"),
+                    "providerId": state.get("provider", {}).get("providerId"),
                     "customer": customer,
                 })
                 slot = availability.get("slot")
@@ -146,6 +160,7 @@ async def gather(request: Request):
                 await backend.log_call({
                     "callSid": state.get("call_sid"),
                     "from": state.get("caller"),
+                    "providerId": state.get("provider", {}).get("providerId"),
                     "customer": customer,
                     "transcript": state["turns"],
                     "status": state.get("terminal_status", "needs_follow_up"),
