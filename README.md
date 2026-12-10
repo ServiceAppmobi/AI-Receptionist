@@ -17,13 +17,14 @@ An isolated FastAPI/Twilio Voice application for a Portuguese (Brazil) phone rec
 
 This repository does **not** assume Dynamics entity names, custom fields, or undocumented API routes. The existing ServiceApp backend must expose and authenticate these routes:
 
+- `POST SERVICEAPP_PROVIDER_LOOKUP_PATH`: accepts `{phoneNumber}`; returns `{providerId, active: true, displayName, services, timeZone}` for exactly one active provider. Reject unknown or ambiguous numbers.
 - `POST SERVICEAPP_AVAILABILITY_PATH`: accepts `{callSid, customer}`; returns `{available: true, slot: {...}}` only for a real provider calendar slot.
 - `POST SERVICEAPP_BOOKING_PATH`: accepts `{callSid, customer, slot}`; returns `{confirmed: true, bookingId: "..."}` only after a durable booking has been saved.
 - `POST SERVICEAPP_CALL_LOG_PATH`: accepts `{callSid, from, customer, transcript, status}`; persists call/customer details in CRM.
 
 All three must write through the existing backend's Dynamics integration. Do not create a second customer database.
 
-Also required: explicit phone-number-to-provider mapping and authorization, provider working hours/time zone, appointment duration/buffer rules, and a tested notification path. These must be connected to existing ServiceApp data; no default provider or calendar is assumed.
+Also required: provider working hours/time zone, appointment duration/buffer rules, and a tested notification path. These must be connected to existing ServiceApp data; no default provider or calendar is assumed. The call flow now fails closed unless the called number resolves to exactly one active provider.
 
 ## Run locally
 
