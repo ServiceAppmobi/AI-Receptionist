@@ -15,5 +15,7 @@ def test_missing_state_starts_empty():
 
 def test_tampered_state_is_rejected():
     token = encode_state({"call_sid": "CA123"})
+    replacement = "A" if token[10] != "A" else "B"
+    tampered = token[:10] + replacement + token[11:]
     with pytest.raises(ValueError):
-        decode_state(token + "tampered")
+        decode_state(tampered)
