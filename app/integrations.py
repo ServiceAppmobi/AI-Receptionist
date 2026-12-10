@@ -30,6 +30,9 @@ class ServiceAppBackend:
             data = response.json()
             return data if isinstance(data, dict) else {}
 
+    async def resolve_provider(self, phone_number: str) -> dict[str, Any]:
+        return await self._post(settings.serviceapp_provider_lookup_path, {"phoneNumber": phone_number})
+
     async def check_availability(self, request: dict[str, Any]) -> dict[str, Any]:
         return await self._post(settings.serviceapp_availability_path, request)
 
