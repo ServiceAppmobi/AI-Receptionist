@@ -138,6 +138,7 @@ async def gather(request: Request):
             try:
                 booking = await backend.create_booking({
                     "callSid": state.get("call_sid"),
+                    "providerId": state.get("provider", {}).get("providerId"),
                     "customer": customer,
                     "slot": state["proposed_slot"],
                 })
