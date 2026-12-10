@@ -130,6 +130,7 @@ async def gather(request: Request):
                 if booking.get("confirmed") is True:
                     assistant_message = "Seu agendamento foi confirmado. Obrigado por ligar!"
                     state["proposed_slot"] = None
+                    state["terminal_status"] = "booking_confirmed"
                     intent = "human_followup"  # End the call after a confirmed booking.
                 else:
                     assistant_message = "O pedido foi recebido, mas o horário ainda não está confirmado. O profissional retornará em breve."
@@ -147,7 +148,7 @@ async def gather(request: Request):
                     "from": state.get("caller"),
                     "customer": customer,
                     "transcript": state["turns"],
-                    "status": "needs_follow_up",
+                    "status": state.get("terminal_status", "needs_follow_up"),
                 })
             except Exception:
                 pass
