@@ -2,9 +2,11 @@ import pytest
 from app.state import decode_state, encode_state
 
 
-def test_signed_state_round_trip():
+def test_encrypted_state_round_trip():
     original = {"call_sid": "CA123", "turns": [{"role": "user", "content": "Olá"}], "customer": {"phone": "+5511999999999"}}
-    assert decode_state(encode_state(original)) == original
+    token = encode_state(original)
+    assert "5511999999999" not in token
+    assert decode_state(token) == original
 
 
 def test_missing_state_starts_empty():
