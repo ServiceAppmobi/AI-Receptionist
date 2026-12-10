@@ -23,7 +23,7 @@ Use empty strings for unknown fields. Do not request payment-card data or passwo
 """
 
 
-async def respond(turns: list[dict], customer: dict) -> dict:
+async def respond(turns: list[dict], customer: dict, provider: dict | None = None) -> dict:
     if not settings.openai_api_key:
         return {
             "assistant_message": "Desculpe, nosso atendimento automático está temporariamente indisponível. Posso registrar seu telefone para que o profissional retorne?",
@@ -35,6 +35,7 @@ async def respond(turns: list[dict], customer: dict) -> dict:
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "system", "content": "Dados já coletados: " + json.dumps(customer, ensure_ascii=False)},
+        {"role": "system", "content": "Perfil e serviços autorizados do profissional: " + json.dumps(provider or {}, ensure_ascii=False)},
     ]
     messages.extend(turns[-12:])
     result = await client.chat.completions.create(
