@@ -5,7 +5,8 @@ Multilingual public website for ServiceApp AI Receptionist.
 ## Website
 
 - Entry point: `index.html` (static site; no build step or framework required).
-- Languages: English, Portuguese, Spanish, French, Polish, German, Italian and Dutch.
+- Languages (32): English, Portuguese, Spanish, French, Polish, German, Italian, Dutch, Bulgarian, Croatian, Greek, Czech, Danish, Estonian, Finnish, Hungarian, Latvian, Lithuanian, Luxembourgish, Maltese, Norwegian Bokmål, Romanian, Slovak, Slovenian, Swedish, Hindi, Indonesian, Japanese, Malay, Thai, Arabic (RTL) and Chinese (Hong Kong).
+- `?lang=xx` (e.g. `?lang=pl`, `?lang=ja`, `?lang=ar`) takes precedence over saved choice and auto-detection; `?country=XX` is the next fallback. Landing-page CTAs link with matching `lang`+`country`+UTM.
 - The language selector displays a flag and the language name.
 - Language selection is remembered in the visitor's browser.
 - First-visit language selection uses the browser locale where it identifies a supported country, then IP-country lookup as a fallback, and finally English.
@@ -21,4 +22,4 @@ This repository does not currently contain a hosting/deployment workflow. Publis
 
 ## Important scope
 
-The eight languages above match the currently documented AI Receptionist voice-language set in the ServiceApp mobile clients and backend. Website copy and the language selector are localized independently of the phone-call voice configuration.
+Website UI languages (32) are wider than the documented AI Receptionist voice-language set (en/es/pt/fr/pl/de/it/nl) in the mobile clients and backend. Website copy and the language selector are localized independently of the phone-call voice configuration.
