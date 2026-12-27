@@ -1,7 +1,10 @@
 # AI Receptionist promotion system — DRAFT, NOT LAUNCHED IN PROD
 
 Mirrors the Marketplace / Mobile ServiceApp promotion elements, for
-AI Receptionist (firms that miss client calls), BR/MX first, Americas landings.
+AI Receptionist (firms that miss client calls), BR/MX first; landings for all 51 Stripe-supported countries/regions
+(verified 2026-12-27, stripe.com/au/global, incl. Extended network
+CI/GH/KE/NG/ZA and Preview IN/ID) plus AR/CO/CL/PE/UY/EC/PY/BO/VE:
+60 countries, 1,419 country x city x industry pages in manifest.
 
 **Nothing here publishes, sends, deploys or schedules anything.**
 `Config.dry_run` is locked on; `publish/deploy/send` raise. The GitHub
