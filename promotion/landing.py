@@ -450,20 +450,68 @@ def page(country, city, industry, lang=None):
           "mainEntity": [{"@type": "Question", "name": q,
                           "acceptedAnswer": {"@type": "Answer", "text": a}}
                          for q, a in faq]}
-    benefits = "".join(f"<li>{html.escape(b)}</li>" for b in t["benefits"])
+    benefits = "".join(
+        f'<div class="card"><span class="ic">✓</span><p>{html.escape(b)}</p></div>'
+        for b in t["benefits"])
     faq_html = "".join(
-        f"<h2>{html.escape(q)}</h2><p>{html.escape(a)}</p>" for q, a in faq)
+        f"<details><summary>{html.escape(q)}</summary><p>{html.escape(a)}</p></details>"
+        for q, a in faq)
     direction = ' dir="rtl"' if lang == "ar" else ""
     html_lang = "zh-HK" if (country, lang) == ("HK", "zh") else lang
+    cta_url = (f"{cfg.base_url}/?utm_source=landing&utm_medium=seo"
+               f"&utm_campaign=receptionist_{country.lower()}&utm_content={s}")
+    price_cards = ""
+    if price:
+        cur, tiers = price
+        price_cards = '<section class="wrap"><div class="prices">' + "".join(
+            f'<div class="price"><b>{m} min</b><span>{cur} {a}{t["per_month"]}</span></div>'
+            for m, a in tiers) + "</div></section>"
+    # Graphic template matching receptionist.serviceapp.mobi style: blue
+    # hexagon logo gradient, hero, phone mockup with call transcript,
+    # benefit cards, pricing, FAQ. Inline CSS/SVG only + shared optimized
+    # logo (landing/assets/serviceapp-logo.webp, 5.3 KB, lazy below fold
+    # not needed in header). No external assets, HTML well under 60 KB.
+    css = ("*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0b1f3a;background:#f4f8ff;line-height:1.55}"
+      ".wrap{max-width:1080px;margin:auto;padding:24px}header{display:flex;align-items:center;gap:12px;padding:18px 24px;max-width:1080px;margin:auto}"
+      "header img{width:44px;height:39px}header b{font-size:20px}header span{color:#0b63ce}"
+      ".hero{background:linear-gradient(135deg,#062a5e,#0b63ce 55%,#19b5e6);color:#fff;border-radius:28px;padding:44px;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;overflow:hidden;position:relative}"
+      ".hero:before{content:'';position:absolute;width:420px;height:420px;border:70px solid rgba(255,255,255,.12);transform:rotate(30deg);right:-150px;top:-180px;border-radius:60px}"
+      "h1{font-size:clamp(30px,5vw,52px);line-height:1.08;margin:0 0 16px}.hero p{font-size:18px;opacity:.94}"
+      ".btn{display:inline-block;background:#fff;color:#0b63ce;font-weight:800;padding:15px 26px;border-radius:999px;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.22)}"
+      ".btn2{background:#0b63ce;color:#fff}.phone{background:#fff;color:#0b1f3a;border-radius:34px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.3);position:relative;z-index:1;max-width:340px;margin:auto;width:100%}"
+      ".phone:before{content:'';display:block;width:90px;height:6px;background:#dbe7f5;border-radius:99px;margin:0 auto 16px}"
+      ".call{display:flex;gap:12px;align-items:center}.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#19b5e6,#0b63ce);display:grid;place-items:center;color:#fff;font-size:24px}"
+      ".wave{display:flex;gap:3px;align-items:center;height:34px;margin:16px 0}.wave i{flex:1;background:#19b5e6;border-radius:99px;animation:p 1.2s infinite alternate}"
+      ".wave i:nth-child(odd){height:55%}.wave i:nth-child(even){height:100%}.wave i:nth-child(3n){height:35%}@keyframes p{to{transform:scaleY(.55)}}"
+      ".bubble{background:#eef6ff;border-radius:16px;padding:12px 14px;margin:10px 0}.bubble.me{background:#0b63ce;color:#fff;margin-inline-start:36px}"
+      ".cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:28px 0}.card{background:#fff;border-radius:20px;padding:24px;box-shadow:0 8px 30px rgba(6,42,94,.08)}"
+      ".ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#e3f2ff;color:#0b63ce;font-weight:900;font-size:20px}.card p{font-weight:700}"
+      ".prices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.price{background:#fff;border:2px solid #d7e9ff;border-radius:20px;padding:24px;text-align:center}.price b{display:block;color:#0b63ce}.price span{font-size:24px;font-weight:800}"
+      "details{background:#fff;border-radius:16px;padding:18px 22px;margin:12px 0;box-shadow:0 6px 24px rgba(6,42,94,.06)}summary{font-weight:800;cursor:pointer}"
+      ".cta{text-align:center;background:linear-gradient(135deg,#0b63ce,#19b5e6);color:#fff;border-radius:28px;padding:40px;margin:28px 0}footer{text-align:center;color:#5b7290;padding:28px}"
+      "@media(max-width:760px){.hero{grid-template-columns:1fr;padding:30px 22px}.cards,.prices{grid-template-columns:1fr}}")
     body = f"""<!doctype html><html lang="{html_lang}"{direction}><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><link rel="canonical" href="{url}">{hreflang}
 <meta name="description" content="{html.escape(intro)}">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(intro)}">
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head>
-<body><h1>{html.escape(title)}</h1><p>{html.escape(intro)}</p>
-<ul>{benefits}</ul><ul>{price_html}</ul>{faq_html}
-<p><a href="{cfg.base_url}/?utm_source=landing&utm_medium=seo&utm_campaign=receptionist_{country.lower()}&utm_content={s}">{html.escape(t['cta'])}</a></p>
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.serviceapp.mobi/landing/assets/serviceapp-logo.webp">
+<link rel="icon" href="../assets/serviceapp-logo.webp">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<style>{css}</style></head>
+<body><header><img src="../assets/serviceapp-logo.webp" alt="ServiceApp" width="44" height="39"><b>Service<span>App</span></b></header>
+<main class="wrap"><section class="hero"><div><h1>{html.escape(title)}</h1><p>{html.escape(intro)}</p>
+<p><a class="btn" href="{cta_url}">{html.escape(t['cta'])}</a></p></div>
+<div class="phone" aria-hidden="true"><div class="call"><div class="avatar">☎</div><div><b>AI Receptionist</b><br><small>{html.escape(city_display)} · 24/7</small></div></div>
+<div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="bubble">{html.escape(faq[0][0])}</div><div class="bubble me">{html.escape(faq[0][1])}</div></div></section>
+<section class="cards">{benefits}</section>{price_cards}
+<section>{faq_html}</section>
+<section class="cta"><h2>{html.escape(t['cta'])}</h2><p>{html.escape(intro)}</p>
+<a class="btn" href="{cta_url}">{html.escape(t['cta'])}</a></section></main>
+<footer>ServiceApp · AI Receptionist · {html.escape(city_display)}, {html.escape(cname)}</footer>
 </body></html>"""
     return {"slug": s, "url": url, "country": country, "city": city_display,
             "city_key": city_key, "industry": label, "industry_key": ikey,

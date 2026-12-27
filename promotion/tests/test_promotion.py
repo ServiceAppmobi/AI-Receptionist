@@ -40,6 +40,10 @@ def test_landing():
     assert page("BE", "brussels", "electrician", lang="fr")["lang"] == "fr"
     for lg in ("de", "fr", "it"):
         assert page("CH", "geneva", "electrician", lang=lg)["lang"] == lg
+    # Graphic template: hero/phone/cards/pricing/FAQ, fast, own logo only.
+    assert 'class="hero"' in pl["html"] and 'class="phone"' in pl["html"]
+    assert 'serviceapp-logo.webp' in pl["html"] and len(pl["html"].encode()) < 60_000
+    assert 'og:image' in pl["html"] and 'utm_campaign=receptionist_pl' in pl["html"]
     slugs = [p["slug"] for p in m["pages"]]
     assert len(slugs) == len(set(slugs))
 def test_leads_caps_suppression():
