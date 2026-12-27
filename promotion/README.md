@@ -44,3 +44,12 @@ python -m promotion.cli landing-manifest
 python -m pytest tests -q
 ```
 See `docs/PROD_LAUNCH_CHECKLIST.md` for secrets and launch steps.
+- SEO growth system (`promotion/seo.py`, `promotion/targeting.py`,
+  `docs/SEO_PROMOTION_PLAN.md`): Search Console sitemap/indexation
+  monitoring, unique-content duplicate detection, internal hub-and-spoke
+  links, external-link prospect shortlists (directories/profiles/
+  partners/social, caps, approval), promotion posts UTM-linked to the
+  matching city/industry landing, page-speed/CTA/demo/price audit,
+  monthly Search Console review (improve weak, merge/remove duplicates,
+  expand winners), micro/small-firm targeting (all firm types losing
+  calls). Dry-run only; `python -m promotion.cli seo-plan|targeting`.

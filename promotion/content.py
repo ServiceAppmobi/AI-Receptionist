@@ -30,7 +30,7 @@ def pick_hook(lang, used, today=None):
             return h
     return HOOKS[lang][0]
 
-def draft(channel, lang="pt", city="São Paulo", industry="eletricista", used=()):
+def draft(channel, lang="pt", city="São Paulo", industry="eletricista", used=(), landing_url=None):
     if channel not in CHANNELS: raise ValueError(channel)
     hook = pick_hook(lang, list(used))
     body = {
@@ -39,8 +39,14 @@ def draft(channel, lang="pt", city="São Paulo", industry="eletricista", used=()
       "en": f"{hook} ServiceApp AI Receptionist answers your calls, books and logs requests while you work in {city}. {CTA[lang]} #ServiceApp #AIReceptionist",
     }[lang]
     spec = {"channel":channel,"lang":lang,"city":city,"industry":industry,
-            "hook":hook,"text":body,"status":"DRAFT_REQUIRES_APPROVAL",
+            "hook":hook,"text":body,"landing_url":landing_url,
+            "status":"DRAFT_REQUIRES_APPROVAL",
             "publish":False}
+    if landing_url:
+        from .seo import utm_url
+        spec["landing_url"]=utm_url(landing_url, channel, "social",
+                                    content=f"{city}-{industry}")
+        spec["text"]=body+" "+spec["landing_url"]
     if channel in ("instagram_reel","tiktok"):
         spec.update(format="video_problem_solution",seconds="10-15",
                     size="1080x1920",captions=lang,

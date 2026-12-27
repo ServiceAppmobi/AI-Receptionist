@@ -21,3 +21,6 @@ Do not launch until Pawel explicitly says so. Then, in order:
    (backup first, homepage untouched, CloudFront invalidation),
    submit sitemap in Search Console.
 8. DMARC strengthening decision for serviceapp.mobi before email scale.
+9. SEO: submit sitemap in Pawel's Search Console, weekly indexation
+   check, monthly review — see docs/SEO_PROMOTION_PLAN.md. No paid
+   links/link farms; external-link submissions ≤5/week after approval.

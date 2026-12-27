@@ -48,3 +48,39 @@ def test_leads_caps_suppression():
     assert [x["email"] for x in q]==["a@gmail.com"]  # personal email kept
     assert verify_email("x@gmail.com")
     assert should_pause(5,20) and not should_pause(4,20)
+
+def test_seo_plan_and_review():
+    from promotion.seo import plan, monthly_review, uniqueness, internal_links, page_audit, link_prospects, utm_url, submit_sitemap
+    from promotion.targeting import segments, score
+    from promotion.landing import page as lpage
+    p = plan(); assert p["dry_run"] and p["caps"]["directory_submissions_per_week"] == 5
+    assert len(segments(min_priority=4)) >= 5
+    assert score({"owner_operated": True, "misses_calls_signal": True,
+                  "segment_priority": 5})["tier"] == "A"
+    assert score({"large_chain": True})["action"] == "skip"
+    r = monthly_review([
+        {"slug": "a", "clicks": 0, "impressions": 0, "position": 0, "indexed": False},
+        {"slug": "b", "clicks": 0, "impressions": 200, "position": 15, "indexed": True},
+        {"slug": "c", "clicks": 20, "impressions": 300, "position": 5, "indexed": True}])
+    assert [x["slug"] for x in r["merge_or_remove"]] == ["a"]
+    assert [x["slug"] for x in r["improve"]] == ["b"]
+    assert [x["slug"] for x in r["expand"]] == ["c"]
+    dup = uniqueness([{"slug": "x", "text": "a b c d e f g h"},
+                      {"slug": "y", "text": "a b c d e f g h"},
+                      {"slug": "z", "text": "completely different words here now today ok"}])
+    assert len(dup) == 1 and dup[0]["action"] == "rewrite_unique_or_merge"
+    pages = [{"slug": "s1", "url": "u1", "city_key": "sp", "country": "BR", "industry_key": "electrician"},
+             {"slug": "s2", "url": "u2", "city_key": "sp", "country": "BR", "industry_key": "plumber"},
+             {"slug": "s3", "url": "u3", "city_key": "rj", "country": "BR", "industry_key": "electrician"}]
+    assert internal_links(pages[0], pages) == ["u2", "u3"]
+    br = lpage("BR", "São Paulo", "eletricista")
+    assert page_audit(br["html"], has_price=True)["pass"]
+    assert "utm_source=tiktok" in utm_url(br["url"], "tiktok", "social")
+    lp = link_prospects([{"type": "directory", "name": "d"},
+                         {"type": "link_farm", "name": "x"},
+                         {"type": "partner", "name": "p", "paid_link": True}])
+    assert [x["name"] for x in lp] == ["d"] and lp[0]["submit"] is False
+    try: submit_sitemap(); assert False
+    except RuntimeError: pass
+    d = draft("tiktok", landing_url=br["url"])
+    assert "utm_source=tiktok" in d["text"] and d["publish"] is False
