@@ -407,11 +407,12 @@ def _slug(country, lang, city_key, industry_key):
         return f"ai-receptionist-{country.lower()}-{lang}-{city_key}-{industry_key}"
     return f"ai-receptionist-{country.lower()}-{city_key}-{industry_key}"
 
-# Main site receptionist.serviceapp.mobi verified 2026-12-27 (JS bundle):
-# UI languages en/es/pt/fr/pl only; DE/IT/NL are voice languages, UI text
-# falls back to English. No ?lang= handling in bundle yet (auto-detect +
-# manual selector), so CTA carries lang+country for when site honours it.
-MAIN_SITE_UI_LANGS = ["en", "es", "pt", "fr", "pl"]
+# Main site receptionist.serviceapp.mobi: UI in all 32 landing languages
+# (added 2026-12-27, Pawel approved), ?lang= takes precedence over saved
+# choice/auto-detection. CTA therefore always same language as landing.
+MAIN_SITE_UI_LANGS = ["en","es","pt","fr","pl","de","it","nl","bg","hr",
+ "el","cs","da","et","fi","hu","lv","lt","lb","mt","nb","ro","sk","sl",
+ "sv","hi","id","ja","ms","th","ar","zh"]
 MAIN_SITE_VOICE_LANGS = ["en", "es", "pt", "fr", "pl", "de", "it", "nl"]
 CTA_LANG_MAP = {lg: (lg if lg in MAIN_SITE_UI_LANGS else "en")
                 for lg in []}  # filled below after LANGS defined
