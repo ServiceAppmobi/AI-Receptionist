@@ -88,3 +88,17 @@ def test_seo_plan_and_review():
     except RuntimeError: pass
     d = draft("tiktok", landing_url=br["url"])
     assert "utm_source=tiktok" in d["text"] and d["publish"] is False
+
+
+def test_cta_language_mapping():
+    from promotion.landing import page, cta_lang, MAIN_SITE_UI_LANGS
+    assert MAIN_SITE_UI_LANGS == ["en","es","pt","fr","pl"]
+    pl = page("PL","warszawa","electrician")
+    assert pl["lang"]=="pl" and pl["cta_lang"]=="pl" and not pl["main_site_lang_gap"]
+    assert "receptionist.serviceapp.mobi/?lang=pl&country=PL" in pl["html"]
+    assert "utm_source=landing" in pl["html"]
+    de = page("DE","berlin","electrician")
+    assert de["lang"]=="de" and de["cta_lang"]=="en" and de["main_site_lang_gap"]
+    assert "?lang=en&country=DE" in de["html"]
+    jp = page("JP","tokyo","electrician")
+    assert jp["cta_lang"]=="en" and jp["main_site_lang_gap"]

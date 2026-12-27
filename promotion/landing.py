@@ -407,6 +407,17 @@ def _slug(country, lang, city_key, industry_key):
         return f"ai-receptionist-{country.lower()}-{lang}-{city_key}-{industry_key}"
     return f"ai-receptionist-{country.lower()}-{city_key}-{industry_key}"
 
+# Main site receptionist.serviceapp.mobi verified 2026-12-27 (JS bundle):
+# UI languages en/es/pt/fr/pl only; DE/IT/NL are voice languages, UI text
+# falls back to English. No ?lang= handling in bundle yet (auto-detect +
+# manual selector), so CTA carries lang+country for when site honours it.
+MAIN_SITE_UI_LANGS = ["en", "es", "pt", "fr", "pl"]
+MAIN_SITE_VOICE_LANGS = ["en", "es", "pt", "fr", "pl", "de", "it", "nl"]
+CTA_LANG_MAP = {lg: (lg if lg in MAIN_SITE_UI_LANGS else "en")
+                for lg in []}  # filled below after LANGS defined
+def cta_lang(lang):
+    return lang if lang in MAIN_SITE_UI_LANGS else "en"
+
 def _url(country, lang, city_key, industry_key):
     return f"{Config().landing_base}{_slug(country, lang, city_key, industry_key)}/"
 
@@ -458,7 +469,9 @@ def page(country, city, industry, lang=None):
         for q, a in faq)
     direction = ' dir="rtl"' if lang == "ar" else ""
     html_lang = "zh-HK" if (country, lang) == ("HK", "zh") else lang
-    cta_url = (f"{cfg.base_url}/?utm_source=landing&utm_medium=seo"
+    cl = cta_lang(lang)
+    cta_url = (f"{cfg.base_url}/?lang={cl}&country={country}"
+               f"&utm_source=landing&utm_medium=seo"
                f"&utm_campaign=receptionist_{country.lower()}&utm_content={s}")
     price_cards = ""
     if price:
@@ -515,7 +528,9 @@ def page(country, city, industry, lang=None):
 </body></html>"""
     return {"slug": s, "url": url, "country": country, "city": city_display,
             "city_key": city_key, "industry": label, "industry_key": ikey,
-            "lang": lang, "price_gap": country in PRICE_GAPS, "html": body}
+            "lang": lang, "cta_lang": cl,
+            "main_site_lang_gap": cl != lang,
+            "price_gap": country in PRICE_GAPS, "html": body}
 
 def manifest():
     pages = []
